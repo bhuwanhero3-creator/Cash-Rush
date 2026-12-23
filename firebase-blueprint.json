@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated Free Fire player profile and wallet balances stored privately per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "Player display name." },
+        "email": { "type": "string", "description": "Google account email (PII)." },
+        "phoneNumber": { "type": "string", "description": "Verified mobile number in E.164 format for phone auth users (PII)." },
+        "freeFireName": { "type": "string", "description": "In-game Free Fire nickname (IGN)." },
+        "freeFireUid": { "type": "string", "description": "In-game Free Fire numeric UID." },
+        "esewaId": { "type": "string", "description": "Saved eSewa mobile wallet ID for payouts." },
+        "depositBalance": { "type": "integer", "description": "Playable deposit wallet balance in NPR." },
+        "winningBalance": { "type": "integer", "description": "Withdrawable winnings wallet balance in NPR." },
+        "matchesPlayed": { "type": "integer", "description": "Total tournaments joined." },
+        "totalWins": { "type": "integer", "description": "Total Booyah wins." },
+        "totalKills": { "type": "integer", "description": "Lifetime tournament kills." },
+        "banned": { "type": "boolean", "description": "Whether account is restricted by admin." },
+        "lastActionTournamentId": { "type": "string", "description": "Optional tournament ID for atomic entry fee validation." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of account creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of latest update." }
+      },
+      "required": ["userId", "displayName", "email", "depositBalance", "winningBalance", "matchesPlayed", "totalWins", "totalKills", "banned", "createdAt", "updatedAt"]
+    },
+    "Tournament": {
+      "title": "Tournament Room",
+      "description": "Free Fire Full Map, Clash Squad, or Lone Wolf custom tournament room listing.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "mode": { "type": "string", "enum": ["FULL_MAP", "CLASH_SQUAD", "LONE_WOLF"] },
+        "mapName": { "type": "string" },
+        "teamType": { "type": "string", "enum": ["SOLO", "DUO", "SQUAD"] },
+        "entryFee": { "type": "integer" },
+        "prizePool": { "type": "integer" },
+        "perKillPrize": { "type": "integer" },
+        "maxSlots": { "type": "integer" },
+        "filledSlots": { "type": "integer" },
+        "status": { "type": "string", "enum": ["OPEN", "LIVE", "COMPLETED", "CANCELLED"] },
+        "matchTimeLabel": { "type": "string" },
+        "matchTimeMillis": { "type": "integer" },
+        "rulesText": { "type": "string" },
+        "roomReleased": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "mode", "mapName", "teamType", "entryFee", "prizePool", "perKillPrize", "maxSlots", "filledSlots", "status", "matchTimeLabel", "matchTimeMillis", "rulesText", "roomReleased", "createdBy", "createdAt", "updatedAt"]
+    },
+    "RoomSecret": {
+      "title": "Room Secret Credentials",
+      "description": "Protected custom room ID and password accessible only to joined participants and admins.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "roomPassword": { "type": "string" },
+        "note": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "roomPassword", "note", "updatedAt"]
+    },
+    "Participant": {
+      "title": "Tournament Participant",
+      "description": "Player registration inside a specific tournament room.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "tournamentId": { "type": "string" },
+        "freeFireName": { "type": "string" },
+        "freeFireUid": { "type": "string" },
+        "slotNumber": { "type": "integer" },
+        "entryFeePaid": { "type": "integer" },
+        "kills": { "type": "integer" },
+        "placement": { "type": "integer" },
+        "prizeWon": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "tournamentId", "freeFireName", "freeFireUid", "slotNumber", "entryFeePaid", "kills", "placement", "prizeWon", "createdAt", "updatedAt"]
+    },
+    "JoinedMatch": {
+      "title": "User Joined Match Index",
+      "description": "Denormalized record under the user's subcollection for quick My Matches rendering.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "tournamentId": { "type": "string" },
+        "tournamentTitle": { "type": "string" },
+        "mode": { "type": "string", "enum": ["FULL_MAP", "CLASH_SQUAD", "LONE_WOLF"] },
+        "mapName": { "type": "string" },
+        "matchTimeLabel": { "type": "string" },
+        "entryFeePaid": { "type": "integer" },
+        "freeFireName": { "type": "string" },
+        "freeFireUid": { "type": "string" },
+        "slotNumber": { "type": "integer" },
+        "kills": { "type": "integer" },
+        "prizeWon": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "tournamentId", "tournamentTitle", "mode", "mapName", "matchTimeLabel", "entryFeePaid", "freeFireName", "freeFireUid", "slotNumber", "kills", "prizeWon", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "Wallet Transaction",
+      "description": "eSewa deposit/withdraw requests, entry fees, prizes, refunds, and admin wallet adjustments.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "type": { "type": "string", "enum": ["DEPOSIT", "WITHDRAW", "ENTRY_FEE", "PRIZE", "ADMIN_CREDIT", "ADMIN_DEBIT", "REFUND"] },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "amount": { "type": "integer" },
+        "esewaId": { "type": "string" },
+        "referenceCode": { "type": "string" },
+        "tournamentId": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userDisplayName", "type", "status", "amount", "esewaId", "referenceCode", "tournamentId", "note", "createdAt", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "App Settings Configuration",
+      "description": "Admin-controlled platform configuration for WhatsApp customer support and eSewa wallet gateway.",
+      "type": "object",
+      "properties": {
+        "supportWhatsapp": { "type": "string" },
+        "supportEmail": { "type": "string" },
+        "supportHours": { "type": "string" },
+        "esewaMerchantNumber": { "type": "string" },
+        "esewaMerchantName": { "type": "string" },
+        "esewaMerchantCode": { "type": "string" },
+        "esewaEnvironment": { "type": "string", "enum": ["SANDBOX", "LIVE", "MANUAL_QR"] },
+        "esewaQrBase64": { "type": "string", "description": "Compressed Base64 JPEG of admin-uploaded eSewa/Fonepay payment QR code." },
+        "globalGameRules": { "type": "string", "description": "Admin-editable default tournament rules shown across rooms and player app." },
+        "minDeposit": { "type": "integer" },
+        "minWithdraw": { "type": "integer" },
+        "announcementBanner": { "type": "string" },
+        "maintenanceMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supportWhatsapp", "supportEmail", "supportHours", "esewaMerchantNumber", "esewaMerchantName", "esewaMerchantCode", "esewaEnvironment", "minDeposit", "minWithdraw", "announcementBanner", "maintenanceMode", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user profile and wallet balance document."
+    },
+    "/users/{userId}/joined_matches/{tournamentId}": {
+      "schema": { "$ref": "#/entities/JoinedMatch" },
+      "description": "User's joined tournament index for My Matches."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Public tournament room listings."
+    },
+    "/tournaments/{tournamentId}/participants/{participantUid}": {
+      "schema": { "$ref": "#/entities/Participant" },
+      "description": "Registered players for a tournament room."
+    },
+    "/tournaments/{tournamentId}/secrets/room": {
+      "schema": { "$ref": "#/entities/RoomSecret" },
+      "description": "Protected room ID and password for joined participants."
+    },
+    "/wallet_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Wallet ledger and eSewa deposit/withdraw requests."
+    },
+    "/app_settings/config": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Global platform configuration controlled by admins."
+    }
+  }
+}

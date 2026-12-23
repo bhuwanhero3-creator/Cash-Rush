@@ -1,0 +1,6 @@
+{
+  "name": "Fire Arena NP",
+  "description": "Free Fire Full Map and Clash Squad custom tournament platform for Nepal with eSewa wallet deposit/withdraw requests, live room ID/password delivery, WhatsApp support, and role-gated Admin Control Console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
